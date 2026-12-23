@@ -1,35 +1,76 @@
-# Typpr
+<h1 align="center"><img src="docs/wordmark.svg" alt="Typpr" width="190"></h1>
 
-**Good service. Simple math.**
+<p align="center"><strong>Good service. Simple math.</strong></p>
 
-A mobile-first, offline-capable tip calculator for iPhone. Tap **Bill Amount**, type `4234` for $42.34 and tap **Done**. With the default 20% tip and upward dollar rounding, the receipt shows an $8.66 tip, a 20.45% effective tip and a $51.00 total.
+Typpr is a tip calculator for iPhone. Enter a bill, preview a few ways to round the total, and see exactly what to write on the receipt.
 
-Choose **Up** or **Down**, then pick the ending for the final total. For example, at $71.35 before rounding, **Up** disables 25¢ and lets you choose $71.50, $71.75 or $72.00. **Off** keeps the original total. **Clear** and a fresh launch reset the bill to $0.00.
+<p align="center"><strong><a href="https://msuel.github.io/typpr/">Open Typpr</a></strong></p>
 
-Each available rounding choice previews the final total. With **Down**, the cent endings run from 75¢ to 25¢. Compare the original calculation in **Unrounded** with the payable amounts in **Final**. The Tip % pills show the target above Unrounded and the actual percentage above Final. Use the bold tip and total on the right for your receipt. Turning rounding off or choosing 0% shows a single column.
+<p align="center">
+  <img src="docs/keypad.png" width="30%" alt="Entering $45.87 with the receipt visible above the keypad">
+  <img src="docs/receipt.png" width="30%" alt="Rounding up to $55.25 gives a $9.38 tip">
+  <img src="docs/settings.png" width="30%" alt="Choosing appearance and calculator defaults in Settings">
+</p>
 
-## Settings
+## Try it
 
-Tap the gear to choose your default **Tip Percentage**, **Round Total** and **Round To**. Pick Light, Dark or System for appearance. Use **Save Settings** to apply changes or the × to cancel. **Reset to Defaults** followed by **Save Settings** restores 20%, Up, $1, Light and automatic remembering.
+1. Tap **Bill Amount** and enter `4587` for $45.87. Typpr places the decimal point for you. Tap **Done**.
+2. Leave **Tip Percentage** at 20%. Choose **Up** and **25¢** to match the screenshots.
+3. Read the bold **Final** column. Write **$9.38** on the tip line and **$55.25** on the total line.
 
-**Remember Last Settings** starts on. Typpr keeps your chosen ending even if a bill requires a temporary fallback. Turn this switch off for one-time adjustments. **Clear** and a fresh launch will then restore your saved defaults. Preferences use local browser storage when available. Bill amounts and receipts are never saved.
+The **Unrounded** column shows where you started. A 20% tip comes to $9.17, bringing the total to $55.04. Rounding adds 21¢ to the tip, so the actual tip is 20.45%. That adjustment is already included in the final amount.
 
-<img src="docs/keypad.png" alt="Entering the bill with the live receipt above the keypad" width="260"> <img src="docs/receipt.png" alt="Adjusting the tip and rounding the total" width="260"> <img src="docs/settings.png" alt="Settings and calculator defaults" width="260">
+## Install on iPhone
 
-## Publish and install
+1. Open [Typpr](https://msuel.github.io/typpr/) in Safari.
+2. Tap **Share** and choose **Add to Home Screen**. If needed, open the **More** menu to find Share.
+3. Turn on **Open as Web App** if shown, then tap **Add**.
+4. Open Typpr from the Home Screen while online once. Once the app files are cached, you can use it offline.
 
-1. Push the local `main` branch to a GitHub repository named `typpr`.
-2. Under **Settings → Pages**, select **Deploy from a branch**, then **main** and **/ (root)**. Save.
-3. Open the published HTTPS URL in iPhone Safari, typically `https://<username>.github.io/typpr/`.
-4. Use **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**.
-5. Launch Typpr from the Home Screen while online once. After the files have cached, close the app and reopen in airplane mode to confirm offline use.
+## How rounding works
 
-## Local development
+Typpr starts at **20%**, rounding **Up** to **$1**. The original bill stays the same. Rounding changes the tip.
 
-The app uses static HTML, CSS and JavaScript with no build step or runtime dependencies. Double-click `index.html` to use the calculator directly. Keep the scripts, styles and icons in their original locations.
+| Round To | What it does |
+| --- | --- |
+| Off | Keeps the total calculated to the cent. |
+| 25¢, 50¢, 75¢ | Sets the cents of the total within the same dollar. |
+| $1 | Rounds to a whole dollar. An exact dollar stays unchanged. |
 
-To test the service worker and offline cache, start a local server. From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000/`.
+Each available button previews the amount you would pay. At $71.35, **Up** offers $71.50, $71.75 or $72.00. **Down** offers $71.25 or $71.00. Typpr dims choices that would go the wrong way and never reduces the total below the bill.
 
-Run `node tests/calculator.test.mjs` with Node.js 22.12+ to check the calculations. See [the specification](docs/spec.md) for the interaction design and manual release checks.
+## Make it yours
 
-When changing cached files, increment the cache version in `sw.js` and update the asset list as needed. Close all open Typpr windows after the new worker installs to use the updated version.
+Tap the **gear** to choose your default tip, rounding direction and ending. Choose **Light**, **Dark** or **System** for appearance. Tap **Save Settings** to apply your changes.
+
+- **Remember Last Settings** is on by default. Typpr remembers your choices, even when a particular bill temporarily needs a different ending.
+- For one-time adjustments, turn **Remember Last Settings** off. **Clear** or a fresh launch brings back your saved defaults.
+- **Reset to Defaults** followed by **Save Settings** restores the original settings.
+
+## Privacy
+
+Typpr calculates on your device. It never sends or saves bill amounts or receipts. Preferences stay in local browser storage when available. Typpr has no accounts, ads or analytics. GitHub Pages hosts the app files.
+
+## Development
+
+Typpr uses HTML, CSS and JavaScript with no build step or third-party runtime dependencies. Open `index.html` directly to try the calculator, or run a local server from the repository root to test offline support.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [localhost](http://127.0.0.1:8000/) and let the service worker finish installing before testing offline.
+
+Run the calculation tests with Node.js 22.12 or newer.
+
+```sh
+node tests/calculator.test.mjs
+```
+
+See the [product specification](docs/spec.md) for calculation rules, accessibility goals and release checks.
+
+## Deployment
+
+GitHub Pages publishes the root of `main`. To host a copy, go to **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, then save.
+
+When changing cached app files, increment the cache version in `sw.js` and update its asset list as needed. After the new service worker installs, close all open Typpr windows and relaunch to use the update.

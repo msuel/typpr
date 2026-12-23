@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 227 104" fill="#B5F58A">
+  <title>Typpr</title>
+  <rect width="227" height="104" rx="22" fill="#141414"/>
+  <g transform="translate(32 24)">
+    <path d="M0 9h5V1h11v8h7v8h-7v13q0 5 5 5h2v9h-6Q5 44 5 32V17H0z"/>
+    <path d="M21 9h12l7 23 7-23h12L46 45q-4 11-15 11h-6v-9h5q4 0 5-4z"/>
+    <path id="p" fill-rule="evenodd" d="M57 9h11v4q3-5 10-5c19 0 19 37 0 37q-7 0-10-5v16H57zm11 17.5c0 13 13 13 13 0s-13-13-13 0"/>
+    <use href="#p" x="37"/>
+    <path d="M131 9h11v6q3-8 12-7v11q-12-2-12 10v15h-11z"/>
+    <circle cx="156" cy="38.5" r="6"/>
+  </g>
+</svg>

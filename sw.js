@@ -1,4 +1,4 @@
-const cacheName = 'typpr-v10';
+const cacheName = 'typpr-v11';
 const assets = [
   './', './index.html', './style.css', './app.js', './calculator.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',

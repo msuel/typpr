@@ -58,7 +58,7 @@ header, .row { justify-content: space-between; gap: 8px; }
 .row { flex-wrap: wrap; }
 h1 { color: var(--logo); width: 102px; }
 h1 svg { display: block; }
-button, input, select {
+button, input {
   font: inherit;
   color: inherit;
   background: none;
@@ -155,7 +155,7 @@ header button {
   color: var(--accent);
   font-size: 1.2rem;
 }
-#rate { text-align: center; min-width: 3.35em; font-size: 1.55rem; font-weight: 600; }
+.stepper output { text-align: center; min-width: 3.35em; font-size: 1.55rem; font-weight: 600; }
 .direction { margin: var(--gap) 0 20px; }
 .segments {
   display: grid;
@@ -186,12 +186,12 @@ header button {
   font-weight: 500;
 }
 .increment small:empty { display: none; }
-#round-help {
+.increment p {
   font-size: .8rem;
   color: var(--muted);
   margin-top: 6px;
 }
-#round-help:empty { display: none; }
+.increment p:empty { display: none; }
 .increment .segments.wide { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); }
 .segments button { color: var(--secondary); font-weight: 500; }
 button[aria-pressed=true], #done, #save, .appearances label:has(:checked) { background: var(--lime); color: var(--ink); font-weight: 700; }
@@ -332,7 +332,7 @@ main:has(#settings[hidden]) { --gap: clamp(10px, 1.75dvh, 16px); }
   h1 { width: 82px; }
   #clear { padding: 0 10px; }
   .target { font-size: .96rem; }
-  #rate { min-width: 3em; font-size: 1.4rem; }
+  .stepper output { min-width: 3em; font-size: 1.4rem; }
   .increment small { font-size: .705rem; }
   .entry { padding: 14px; }
   #hint { font-size: .785rem; }
@@ -413,29 +413,19 @@ legend { margin-bottom: 9px; }
   margin: 0;
 }
 .appearances label:has(:focus-visible) { outline: 2px solid var(--accent); }
-.defaults {
-  background: var(--surface);
-  padding-inline: 14px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
+#defaults .target { padding: 5px 0 12px; }
+#defaults .direction { margin: 12px 0; }
+#defaults .increment .segments { margin-top: 8px; }
+#defaults .stepper button { width: 44px; height: 44px; }
+#defaults .stepper output { font-size: 1.3rem; }
+@media (max-width: 365px) {
+  form { padding-inline: 14px; }
 }
-.defaults label { min-height: 55px; gap: 4px; }
-.defaults label + label { border-top: 1px solid var(--track); }
-select, .percent {
-  font-weight: 600;
-  color: var(--accent);
-  text-align: right;
+@media (max-height: 700px) {
+  .sheet-heading, fieldset { margin-bottom: 12px; }
+  .reset-row { margin: 6px 0; }
+  #remember-help { line-height: 1.25; }
 }
-select { min-height: 44px; min-width: 5em; }
-.percent { padding-right: 5px; }
-#default-rate {
-  width: 4em;
-  min-height: 44px;
-  text-align: right;
-  cursor: text;
-  appearance: textfield;
-}
-#default-rate::-webkit-inner-spin-button { appearance: none; }
 .remember { min-height: 44px; cursor: pointer; }
 #remember {
   appearance: none;

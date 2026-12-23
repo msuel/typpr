@@ -1,82 +1,77 @@
-# Typpr — iPhone tip calculator
+# Typpr product specification
 
-**Good service. Simple math.**
+**Version 1.1** · [Open Typpr](https://msuel.github.io/typpr/) · [Installation and development](../README.md)
 
-Typpr (pronounced “Tipper”) helps someone fill out a restaurant receipt in seconds. Enter the bill with digits alone, then read the tip and total straight from the screen. Every edit updates the receipt immediately. There is no Calculate button.
+Typpr (pronounced “Tipper”) helps someone fill out a restaurant receipt in US dollars. It shows how rounding changes the tip and gives the two amounts to write on the check.
 
-## Mobile first
+## Using the calculator
 
-Design for touch in portrait first. Keep the calculator in one column on larger screens. The bill field opens a built-in keypad with large keys, double zero, backspace and Done. While entering digits, replace the settings with the live receipt and keypad. Show the active tip and rounding choices below the amount once typing starts. Keep the keypad still as the amount changes.
+Typpr opens with a $0.00 bill. The initial settings are **20%**, **Up**, **$1** and **Light**. Every edit updates the receipt immediately.
 
-Support bills through $99,999.99. Reject additional digits with an inline message, preserving the last valid amount. Support a physical keyboard as well as touch.
+| Control | Behavior |
+| --- | --- |
+| Bill Amount | Opens the built-in keypad. The last two digits represent cents. |
+| Tip Percentage | Minus and plus change the rate by one percentage point from 0% through 100%. Each button disables at its limit. |
+| Round Total | Up and Down select the direction for the final total. |
+| Round To | Each available ending previews the resulting total. Off uses the original calculation. |
+| Clear | Resets the bill and receipt. The Remember Last Settings switch determines which preferences carry over. |
 
-## First use
+### Entering a bill
 
-Start each fresh launch at **$0.00**. On first use, start with a **20%** target tip and the **total rounded up to the next whole dollar**. A total already on a whole dollar stays there.
+Typing `4587` displays $0.04 → $0.45 → $4.58 → $45.87. A whole-dollar bill needs the cents too. For $25.00, tap **2**, **5**, **00**.
 
-For a $42.34 bill, tap the bill field and type `4234`. The screen should look like this with the keyboard dismissed. Brackets indicate the selected options.
+- Digits append on the right. Backspace removes one digit at a time and stops at zero.
+- Redundant leading zeros have no effect. The maximum bill is $99,999.99.
+- Physical keyboards and digit-only paste are supported. Invalid paste or an amount above the limit leaves the previous bill intact and shows an inline message.
+- During entry the keypad takes the place of the tip controls. The receipt stays visible, and the bill field summarizes the active settings. **Done** returns to the tip controls.
+- On a physical keyboard, Enter toggles the keypad when the bill field has focus. Escape dismisses the keypad.
 
-```text
-typpr.                          Clear
+### Reading the receipt
 
-Bill Amount
-                               $42.34
+For a $45.87 bill with a 20% target, **Up** and **25¢** give the following result.
 
-Tip Percentage              −   20%   +
+| | Unrounded | Final |
+| --- | ---: | ---: |
+| Tip % | 20.00% | **20.45%** |
+| Bill | $45.87 | **$45.87** |
+| Tip | $9.17 | **$9.38** |
+| Total | $55.04 | **$55.25** |
 
-Round Total           [ ↑ Up ]   ↓ Down
-Round To
-  Off    25¢    50¢    75¢    [ $1 ]
- $50.81   —      —      —     $51.00
+The three Tip % pills sit above the headings to keep percentages separate from dollar amounts. The left amount column shows the base calculation. The right column emphasizes the payable tip and total. Bill and Tip use the same font size in Final. Total has the largest figures.
 
-┌────────────────────────────────────┐
-│ Tip %          20.00%       20.45% │
-│             Unrounded        Final │
-│ Bill           $42.34       $42.34 │
-│ Tip             $8.47        $8.66 │
-│ ────────────────────────────────── │
-│ Total          $50.81       $51.00 │
-└────────────────────────────────────┘
+With rounding Off or a 0% target, the receipt shows a single column and the actual percentage. For an empty bill, all amounts are $0.00 and the actual rate is an em dash.
 
-       Good service. Simple math.
-```
+[Keypad](keypad.png) · [Receipt](receipt.png) · [Settings](settings.png) · [Desktop layout](desktop.png)
 
-The receipt repeats the original bill so the user can check all three amounts together. Keep the target percentage visible when rounding changes the actual percentage.
+## Rounding rules
 
-## Interaction
+Typpr uses integer cents. Each calculation starts from the bill and the requested percentage, even when switching between several previews.
 
-- **Bill Amount** uses a numeric keypad and automatic cents. Typing `4`, `2`, `3`, `4` displays $0.04 → $0.42 → $4.23 → $42.34. Type `2500` for $25.00. Show “Enter cents too · 2500 = $25.00” when empty.
-- Append digits on the right. Backspace removes the last digit, stopping at zero. Ignore redundant leading zeros. Accept digit-only paste. Reject malformed paste without changing the bill. Provide a visible Done action to dismiss the keypad and keep the receipt in view while editing.
-- **Clear** resets the bill and receipt. Keep bill and calculation values in memory only.
-- With **Remember Last Settings** on (the initial state), remember Tip Percentage, Round Total and the preferred Round To ending on each explicit change. Restore them on the next launch, including 0% and Off. If storage is unavailable, use the defaults and keep changes for the session.
-- **Tip Percentage** defaults to 20%. Each minus or plus tap changes it by one percentage point. Allow 0–100% inclusive and disable the corresponding button at either limit.
-- **Round Total** offers mutually exclusive Up and Down buttons. **Round To** offers Off, 25¢, 50¢, 75¢ and $1. For Down, reverse the cent endings to 75¢, 50¢, 25¢. Keep Off first and $1 last. Off disables direction and preserves the last choice for when rounding resumes.
-- A deliberate 0% target always leaves the total equal to the bill. Disable rounding while at 0% and restore the prior choices when the target increases.
+1. Multiply the bill in cents by the target percentage and divide by 100. Round half cents up. Add the resulting base tip to the original bill to obtain the unrounded total.
+2. Apply the selected ending to that total. A 0% target bypasses rounding and disables the controls. Off bypasses rounding and preserves the last direction.
+3. If rounding down would reduce the total below the bill, use the original bill, set the tip to zero and display a warning.
+4. Subtract the original bill from the final total to calculate the payable tip. Previews use the same rules, including the minimum payable amount.
+5. For a positive bill, divide the payable tip by the original bill and multiply by 100. Round the actual percentage to two decimal places. Small bills may yield a rate above 100%.
 
-## Settings and feedback
+### Available endings
 
-- Open Settings from the gear. Allow Light, Dark and System appearance, a default tip from 0–100%, default direction, default ending, Remember Last Settings, Reset to Defaults and a version label.
-- Save Settings commits changes. Dismissing the sheet cancels edits, including a pending reset. Changing default calculation values applies them to the current bill. With Remember Last Settings off, restore these defaults on Clear or a fresh launch.
-- Preview the payable total below each available choice. Mark unavailable options with a dash and explain the direction constraint. Wrap large previews onto additional rows.
-- Place three pills above the receipt headings with Tip % at left, the target rate above Unrounded and the actual rate above Final. Hide the target pill in single-column mode. Keep the two columns for dollar amounts only. Match the Final bill and tip font sizes. Unrounded shows the requested rate and base calculation. Emphasize the payable figures and actual rate in Final on the right. With rounding Off or a 0% tip, show just the final values without column headings.
-- Use subtle selection transitions and receipt feedback. Respect reduced motion.
+The 25¢, 50¢ and 75¢ buttons specify the cents within the current dollar. The $1 button goes to a whole dollar and preserves a total already on a whole dollar. An ending that exactly matches the unrounded amount remains selectable.
 
-## Calculation rules
+For an unrounded total of $71.35, the controls appear in this order.
 
-Use USD and integer cents. Always recalculate from the original bill and target rate, even after several changes to rounding.
+| Direction | First | Second | Third | Fourth | Last |
+| --- | --- | --- | --- | --- | --- |
+| Up | Off · $71.35 | 25¢ · — | 50¢ · $71.50 | 75¢ · $71.75 | $1 · $72.00 |
+| Down | Off · $71.35 | 75¢ · — | 50¢ · — | 25¢ · $71.25 | $1 · $71.00 |
 
-1. Multiply bill cents by the whole target percentage, divide by 100 and round to the nearest cent, with half cents rounded up. Add this base tip to the bill.
-2. With rounding Off, use that sum. The 25¢, 50¢ and 75¢ buttons set the cents within the same dollar. Grey out endings below the original cents for Up and above them for Down. Matching endings stay selectable. The $1 option rounds to the next or previous whole dollar and preserves exact whole dollars. If a change makes the preferred ending unavailable, highlight and use the closest available ending in the chosen direction, including $1. Restore the preference when it becomes valid again.
-3. If Down would put the total below the bill, use the bill as the total and show “Rounding down would go below the bill.” The tip is then zero.
-4. Subtract the original bill from the final total to get the payable tip. Divide the payable tip by the original bill and multiply by 100 for the actual tip percentage. Display two decimal places, including trailing zeros. Never cap the displayed actual rate.
-5. For an empty or zero bill, show $0.00 for all amounts and an em dash for the actual rate. Skip division and rounding.
+An unavailable ending appears dimmed with a dash. A short explanation identifies the direction constraint. If an edit makes the preferred ending unavailable, Typpr selects the closest eligible ending in the chosen direction. The original preference returns when it becomes available again.
 
 ### Acceptance examples
 
-For $42.34 at 20%, the base tip is $8.47 and the sum is $50.81.
+For a $42.34 bill at 20%, the base tip is $8.47 and the unrounded total is $50.81.
 
 | Round To | Direction | Payable tip | Total | Actual tip |
-|---|---|---:|---:|---:|
+| --- | --- | ---: | ---: | ---: |
 | $1 | Up | $8.66 | $51.00 | 20.45% |
 | $1 | Down | $7.66 | $50.00 | 18.09% |
 | 75¢ | Down | $8.41 | $50.75 | 19.86% |
@@ -84,39 +79,54 @@ For $42.34 at 20%, the base tip is $8.47 and the sum is $50.81.
 | 25¢ | Down | $7.91 | $50.25 | 18.68% |
 | Off | — | $8.47 | $50.81 | 20.00% |
 
-Also verify these boundaries.
+Additional cases covered by the [calculation tests](../tests/calculator.test.mjs) include the following.
 
 - $59.77 at 19% gives $71.13 before rounding. Up with 25¢ gives $71.25.
-- $59.96 at 19% gives $71.35 before rounding. Up disables 25¢ and selecting 50¢ gives $71.50. Down disables 50¢ and 75¢.
+- $59.96 at 19% gives $71.35 before rounding. Up disables 25¢ and offers $71.50 as the next ending.
 - $25.00 at 20% stays at $30.00 with whole-dollar rounding in either direction.
 - $10.10 at 15% with rounding Off gives a $1.52 tip and $11.62 total.
-- $1.10 at 20% rounded down to $1 gives a $0.00 tip and $1.10 total.
-- $42.34 at 0% stays at $42.34, even with Up previously selected.
+- $1.10 at 20% rounded down to a whole dollar gives a $0.00 tip and $1.10 total.
+- $42.34 at 0% stays at $42.34 even when Up was previously selected.
 
-## Visual design
+## Settings and storage
 
-Use the supplied **typpr.** wordmark in tightly spaced, heavy lowercase lettering with the final period. Use charcoal `#141414` on a soft off-white background in the default light theme. In dark mode use soft lime `#B5F58A` on charcoal. Use the matching lime **t.** on charcoal for the Home Screen icon. Reserve the inverse icon as an alternate.
+The gear opens a sheet with appearance, calculator defaults, a preference switch and the version number. The sheet uses the same minus, plus, direction and ending buttons as the calculator. Default choices are independent of the active bill, so a user can save an ending that the current bill cannot use.
 
-- Keep the header compact. Place a moon or sun button next to Clear. Switching themes preserves the active calculation and keypad state. Save the theme preference when local storage is available.
-- Use white fields and charcoal text in light mode, charcoal surfaces and off-white text in dark mode. Use lime fills with charcoal lettering for selected controls in both themes. Use Title Case for the calculator labels. Give the receipt a soft lime background, dark type and a dark green border following the side cutouts. Use a fine divider above Total.
-- Use the iPhone system sans serif with tabular numerals. Right-align amounts. Aim for 40–48 px for bill entry, 22–26 px for the payable tip and 34–40 px bold for Total. Keep the actual rate secondary but legible.
-- Use 20 px side margins, an 8 px spacing rhythm and an 18 px receipt corner radius. Avoid decorative shadows and animated number rolls. Let the tagline drop below the fold before shrinking controls.
-- Aim to fit the full calculator in portrait at 390 × 844 CSS pixels with the keypad closed. Respect safe areas, allow scrolling on smaller screens and reflow large text or long amounts without clipping cents.
-- Provide 44 × 44 CSS pixel minimum tap targets, visible focus, accessible names and selected states, and a non-color selection cue. Support VoiceOver, zoom and reduced motion. Announce the updated receipt after a short pause in entry.
+- **Save Settings** applies edits. Changing a calculator default applies the new defaults to the current bill. Changing appearance alone leaves the calculation intact.
+- **Cancel** (×) discards unsaved edits, including a pending reset.
+- **Remember Last Settings** starts on. Each explicit change to the calculator carries over to the next bill and fresh launch, including 0% and Off. With the switch off, Clear and a fresh launch restore the saved defaults.
+- **Reset to Defaults** followed by **Save Settings** restores 20%, Up, $1, Light and Remember Last Settings on.
+- **System** follows the device appearance. The header moon or sun button switches directly to Dark or Light.
 
-## GitHub Pages and iPhone installation
+The browser stores preferences locally when permitted. If storage is blocked, changes last for the current session. Bill amounts and receipts stay in memory. Typpr excludes them from storage, URLs and network requests. No account, third-party scripts or analytics are required.
 
-Support opening `index.html` directly from disk for calculations and theme switching. Enable the service worker only when served over a supported web origin.
+## Layout and accessibility
 
-Build a static progressive web app in the `typpr` repository. Publish the app at `https://<username>.github.io/typpr/` over HTTPS. Keep asset links relative to the project directory.
+Typpr is designed for portrait use on iPhone. Wider screens center the calculator in a bordered panel with a subtle shadow. The header contains the **typpr.** wordmark, appearance control, Settings and Clear.
 
-- Link a web app manifest with name and short name `Typpr`, start URL and scope `./`, standalone display, charcoal theme and background, and 192 px and 512 px PNG icons. Include a 180 px Apple touch icon.
-- Register a service worker from the project directory. Cache the page, styles, scripts, manifest and icons for offline use after the first successful load. Version the cache and remove only obsolete Typpr caches. Apply updates between sessions to preserve an active calculation.
-- Calculate locally. Keep bill values out of URLs, logs and persistent storage. No account, analytics or backend is needed.
+The light theme uses charcoal `#141414` on off-white `#F6F7F4`. The dark theme uses soft lime `#B5F58A` on charcoal for the wordmark. Both themes use lime for selections and the receipt. A thin vertical divider separates the two amount columns and a dashed line separates Total.
 
-### Release checks
+Release targets include the following.
 
-1. Open the published project URL in iPhone Safari. Confirm all assets load under `/typpr/`.
-2. Use Share → Add to Home Screen. Enable Open as Web App if offered, then tap Add. Verify the icon, Typpr label and standalone launch.
-3. Run the examples above, including repeated direction changes, backspace, Clear and a fresh launch. Check the receipt remains readable with the keypad open and with enlarged text.
-4. After the app has cached its files, close it, enable airplane mode and relaunch from the Home Screen. Repeat the $42.34 example offline.
+- Fit the calculator at 390 × 844 CSS pixels in portrait with the keypad closed. Respect safe areas and allow scrolling on smaller screens.
+- Use right-aligned tabular numerals. Preserve cents on long amounts and wrap large previews as needed.
+- Keep touch targets at least 44 × 44 CSS pixels. Maintain visible keyboard focus, accessible control names and selected states.
+- Keep the keypad stable during entry. Respect reduced motion and announce the final receipt after a short pause.
+- Check enlarged text and VoiceOver on an iPhone before claiming accessibility support for a release.
+
+## Hosting and offline behavior
+
+[GitHub Pages](https://msuel.github.io/typpr/) serves the static app over HTTPS under `/typpr/`. Asset URLs are relative. Opening `index.html` directly supports calculations and preferences. Service worker registration requires a supported origin such as HTTPS or localhost.
+
+The [manifest](../manifest.webmanifest) uses Typpr for both names, `./` for the start URL and scope, standalone display and `#f6f7f4` for the initial theme and background. It references 192 px and 512 px icons. The HTML links a 180 px Apple touch icon.
+
+The [service worker](../sw.js) caches the page, scripts, stylesheet, manifest and icons. A new release uses a new cache version. The worker removes obsolete Typpr caches on activation. Existing windows can finish their calculations before the update takes over.
+
+## Release checks
+
+1. Run `node tests/calculator.test.mjs` and check the examples above.
+2. Open the published URL in Safari, add Typpr to the Home Screen and verify the icon and standalone launch.
+3. Enter `4587`, choose 20%, Up and 25¢, and confirm a $9.38 tip and $55.25 total. Test Down, Off, backspace and Clear.
+4. Open Settings. Confirm that the calculator defaults use tap controls without opening the software keyboard or picker menus. Check Save, Cancel, Reset and both states of Remember Last Settings.
+5. Check the keyboard, VoiceOver, enlarged text, both themes and a long bill. Confirm that the final payable values remain readable.
+6. After caching completes, close the app, disconnect from the network and relaunch from the Home Screen. Repeat the calculation offline.

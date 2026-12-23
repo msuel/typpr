@@ -69,11 +69,11 @@
       <div class="row target">
         <span>Tip Percentage</span>
         <div class="stepper">
-          <button id="minus" aria-label="Decrease Tip Percentage">
+          <button type="button" id="minus" aria-label="Decrease Tip Percentage">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg>
           </button>
           <output id="rate" aria-label="Tip Percentage">20%</output>
-          <button id="plus" aria-label="Increase Tip Percentage">
+          <button type="button" id="plus" aria-label="Increase Tip Percentage">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
           </button>
         </div>
@@ -81,10 +81,10 @@
       <div class="row direction">
         <span id="direction-title">Round Total</span>
         <div class="segments" role="group" aria-labelledby="direction-title">
-          <button data-direction="up" aria-pressed="true">
+          <button type="button" data-direction="up" aria-pressed="true">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>Up
           </button>
-          <button data-direction="down" aria-pressed="false">
+          <button type="button" data-direction="down" aria-pressed="false">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>Down
           </button>
         </div>
@@ -92,11 +92,11 @@
       <div class="increment">
         <span id="increment-title">Round To</span>
         <div class="segments" role="group" aria-labelledby="increment-title" aria-describedby="round-help">
-          <button data-increment="0" aria-pressed="false"><span>Off</span><small></small></button>
-          <button data-increment="25" aria-pressed="false"><span>25¢</span><small></small></button>
-          <button data-increment="50" aria-pressed="false"><span>50¢</span><small></small></button>
-          <button data-increment="75" aria-pressed="false"><span>75¢</span><small></small></button>
-          <button data-increment="100" aria-pressed="true"><span>$1</span><small></small></button>
+          <button type="button" data-increment="0" aria-pressed="false"><span>Off</span><small></small></button>
+          <button type="button" data-increment="25" aria-pressed="false"><span>25¢</span><small></small></button>
+          <button type="button" data-increment="50" aria-pressed="false"><span>50¢</span><small></small></button>
+          <button type="button" data-increment="75" aria-pressed="false"><span>75¢</span><small></small></button>
+          <button type="button" data-increment="100" aria-pressed="true"><span>$1</span><small></small></button>
         </div>
         <p id="round-help"></p>
       </div>
@@ -165,20 +165,7 @@
       </fieldset>
       <fieldset>
         <legend>Calculator Defaults</legend>
-        <div class="defaults">
-          <label class="row">Tip Percentage
-            <span class="percent"><input id="default-rate" type="number" inputmode="numeric" min="0" max="100" step="1" required>%</span>
-          </label>
-          <label class="row">Round Total
-            <select id="default-direction"><option value="up">Up</option><option value="down">Down</option></select>
-          </label>
-          <label class="row">Round To
-            <select id="default-ending">
-              <option value="0">Off</option><option value="25">25¢</option><option value="50">50¢</option>
-              <option value="75">75¢</option><option value="100">$1</option>
-            </select>
-          </label>
-        </div>
+        <div id="defaults"></div>
       </fieldset>
       <label class="row remember">Remember Last Settings
         <input type="checkbox" role="switch" id="remember" aria-describedby="remember-help">
