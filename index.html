@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f4">
+  <meta name="description" content="Calculate your tip and round the total in a few taps.">
+  <title>Typpr</title>
+  <script>
+    // Restore the theme before the first paint, even when opening from disk.
+    try {
+      const theme = localStorage.getItem('typpr.theme');
+      if (theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch { /* Storage may be unavailable for local files. */ }
+  </script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./calculator.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>
+        <svg viewBox="0 0 163 56" role="img" aria-label="Typpr" fill="currentColor">
+          <path d="M0 9h5V1h11v8h7v8h-7v13q0 5 5 5h2v9h-6Q5 44 5 32V17H0z"/>
+          <path d="M21 9h12l7 23 7-23h12L46 45q-4 11-15 11h-6v-9h5q4 0 5-4z"/>
+          <path id="p" fill-rule="evenodd" d="M57 9h11v4q3-5 10-5c19 0 19 37 0 37q-7 0-10-5v16H57zm11 17.5c0 13 13 13 13 0s-13-13-13 0"/>
+          <use href="#p" x="37"/>
+          <path d="M131 9h11v6q3-8 12-7v11q-12-2-12 10v15h-11z"/>
+          <circle cx="156" cy="38.5" r="6"/>
+        </svg>
+      </h1>
+      <button id="theme" aria-label="Switch to Dark Mode" title="Switch to Dark Mode">
+        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z"/>
+        </svg>
+        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+      </button>
+      <button id="preferences" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="sheet">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 2h4l.6 2.5 2 .9 2.2-1.3 2.8 3-1.4 2.1.8 2 2 .6v2.5l-2.4.6-1 2 1 2-3 2.5-2-1.4-2 .6-.6 2H9l-.5-2.4-2-.9-2.1 1.1-2.6-3 1.4-2-.7-2L1 13V9.5L3.4 9l1-2-1.1-2 3-2.4 2 1.4 1.3-.4Z" transform="translate(1.2 .7) scale(.9)"/>
+          <circle cx="12" cy="12" r="3.4"/>
+        </svg>
+      </button>
+      <button id="clear">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.4 10a9 9 0 1 1 .9 6"/></svg>
+        Clear
+      </button>
+    </header>
+
+    <label class="entry" for="bill">
+      <span class="entry-title">Bill Amount
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1z"/></svg>
+      </span>
+      <span class="amount"><input id="bill" aria-label="Bill Amount" type="text" inputmode="none" autocomplete="off" spellcheck="false"
+        aria-describedby="hint" aria-controls="keypad" value="$0.00"></span>
+      <span id="hint" aria-live="polite">Enter cents too · 2500 = $25.00</span>
+    </label>
+
+    <section id="settings" aria-label="Tip Settings">
+      <div class="row target">
+        <span>Tip Percentage</span>
+        <div class="stepper">
+          <button id="minus" aria-label="Decrease Tip Percentage">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg>
+          </button>
+          <output id="rate" aria-label="Tip Percentage">20%</output>
+          <button id="plus" aria-label="Increase Tip Percentage">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="row direction">
+        <span id="direction-title">Round Total</span>
+        <div class="segments" role="group" aria-labelledby="direction-title">
+          <button data-direction="up" aria-pressed="true">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>Up
+          </button>
+          <button data-direction="down" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>Down
+          </button>
+        </div>
+      </div>
+      <div class="increment">
+        <span id="increment-title">Round To</span>
+        <div class="segments" role="group" aria-labelledby="increment-title" aria-describedby="round-help">
+          <button data-increment="0" aria-pressed="false"><span>Off</span><small></small></button>
+          <button data-increment="25" aria-pressed="false"><span>25¢</span><small></small></button>
+          <button data-increment="50" aria-pressed="false"><span>50¢</span><small></small></button>
+          <button data-increment="75" aria-pressed="false"><span>75¢</span><small></small></button>
+          <button data-increment="100" aria-pressed="true"><span>$1</span><small></small></button>
+        </div>
+        <p id="round-help"></p>
+      </div>
+    </section>
+
+    <section class="receipt" aria-label="Receipt">
+      <table id="comparison" aria-label="Bill and Tip">
+        <thead>
+          <tr class="rates">
+            <th scope="row"><span class="tip-rate">Tip %</span></th>
+            <td><span class="sr-only">Target</span><span class="tip-rate" id="base-rate">—</span></td>
+            <td><span class="sr-only">Actual</span><span class="tip-rate" id="actual">—</span></td>
+          </tr>
+          <tr><td></td><th scope="col">Unrounded</th><th scope="col">Final</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Bill</th>
+            <td id="base-bill">$0.00</td>
+            <td id="original">$0.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Tip</th>
+            <td id="base-tip">$0.00</td>
+            <td id="tip">$0.00</td>
+          </tr>
+          <tr aria-hidden="true"><td colspan="3"><div class="perforation"></div></td></tr>
+          <tr class="total">
+            <th scope="row">Total</th>
+            <td id="subtotal">$0.00</td>
+            <td id="total">$0.00</td>
+          </tr>
+        </tbody>
+      </table>
+      <p id="warning" hidden>Rounding down would go below the bill.</p>
+    </section>
+    <div class="sr-only" role="status" id="announcement"></div>
+
+    <section id="keypad" aria-label="Bill Keypad" hidden>
+      <button>1</button><button>2</button><button>3</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button>
+      <button>00</button><button>0</button>
+      <button id="backspace" aria-label="Delete Last Digit">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h10q2 0 2 2v12q0 2-2 2H10L2 12zM12 9l6 6m0-6-6 6"/></svg>
+      </button>
+      <button id="done">Done</button>
+    </section>
+    <footer>Good service. Simple math.</footer>
+  </main>
+  <dialog id="sheet" aria-labelledby="settings-title">
+    <form id="preferences-form">
+      <div class="row sheet-heading">
+        <h2 id="settings-title">Settings</h2>
+        <button type="button" id="cancel" aria-label="Cancel" autofocus>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <fieldset>
+        <legend>Appearance</legend>
+        <div class="segments appearances">
+          <label><input type="radio" name="appearance" value="light">Light</label>
+          <label><input type="radio" name="appearance" value="dark">Dark</label>
+          <label><input type="radio" name="appearance" value="system">System</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Calculator Defaults</legend>
+        <div class="defaults">
+          <label class="row">Tip Percentage
+            <span class="percent"><input id="default-rate" type="number" inputmode="numeric" min="0" max="100" step="1" required>%</span>
+          </label>
+          <label class="row">Round Total
+            <select id="default-direction"><option value="up">Up</option><option value="down">Down</option></select>
+          </label>
+          <label class="row">Round To
+            <select id="default-ending">
+              <option value="0">Off</option><option value="25">25¢</option><option value="50">50¢</option>
+              <option value="75">75¢</option><option value="100">$1</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+      <label class="row remember">Remember Last Settings
+        <input type="checkbox" role="switch" id="remember" aria-describedby="remember-help">
+      </label>
+      <p id="remember-help">Keep changes for the next bill. Turn off to use your defaults after Clear or a fresh launch.</p>
+      <div class="row reset-row">
+        <button type="button" id="reset">Reset to Defaults</button>
+        <span>Typpr v1.1</span>
+      </div>
+      <button type="submit" id="save">Save Settings</button>
+    </form>
+  </dialog>
+</body>
+</html>
